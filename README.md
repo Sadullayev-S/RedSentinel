@@ -6,7 +6,6 @@
 
 RedSentinel focuses on the often-neglected parts of professional pentests: agreed scope, environment readiness, read-only configuration auditing, low-impact header review of test apps, and reproducible reports. It deliberately **does not** exploit systems, evade defenses, scan arbitrary hosts, or perform credential attacks.
 
-[O‘zbekcha qo‘llanma](docs/uz.md)
 
 ## Installation
 
@@ -104,10 +103,10 @@ The following commands use Python 3.9+ with no third-party packages. Use summari
 old=results/before/local-audit.json
 new=results/after/local-audit.json
 ./redsentinel.sh compare "$old" "$new" --json --fail-on-increase
-./redsentinel.sh dashboard "$new" --before "$old" --lang en --output results/review.html
+./redsentinel.sh dashboard "$new" --before "$old" --output results/review.html
 ```
 
-Omit --before for a single summary. Use --lang uz for Uzbek. HTML contains counts and advice only. New HTML, key and tag files must have unused names. The comparison returns 1 with --fail-on-increase if either finding category grows, even when totals are unchanged. Counts cannot identify substitutions within a category. Malformed summaries or inputs over 16 KiB return 2.
+Omit --before for a single summary. Reports are in English and work offline. HTML contains counts and advice only. New HTML, key and tag files must have unused names. The comparison returns 1 with --fail-on-increase if either finding category grows, even when totals are unchanged. Counts cannot identify substitutions within a category. Malformed summaries or inputs over 16 KiB return 2.
 
 ## Authenticate a report or baseline
 

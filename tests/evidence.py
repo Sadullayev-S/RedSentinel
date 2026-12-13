@@ -60,13 +60,13 @@ class Evidence(unittest.TestCase):
         self.assertTrue(result["increased"])
         self.assertIn(b"world_writable", self.cli(*args))
         self.cli("compare", args[1], args[1], "--fail-on-increase")
-        for lang in ("uz", "en"):
-            filename = lang + ".html"
-            options = ("dashboard", args[2], "--lang", lang, "--output", filename)
-            self.cli(*options, "--before", args[1])
+        for comparison in (True, False):
+            filename = str(comparison) + ".html"
+            options = ("dashboard", args[2], "--output", filename)
+            self.cli(*options, *(["--before", args[1]] if comparison else []))
             page = (self.root / filename).read_text()
-            self.assertIn(f'lang="{lang}"', page)
-            self.assertIn("<td>+1</td>", page)
+            self.assertIn('lang="en"', page)
+            self.assertEqual("<td>+1</td>" in page, comparison)
             self.assertNotIn("<script", page)
             self.assertNotIn(".env", page)
             self.cli(*options, status=2)

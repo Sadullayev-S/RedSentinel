@@ -6,6 +6,8 @@ import os
 import secrets
 import stat
 import sys
+from pathlib import Path
+from string import Template
 from contextlib import contextmanager
 
 COUNTERS = ("files", "findings", "sensitive_names", "world_writable")
@@ -88,61 +90,67 @@ def compare(args):
 def dashboard(args):
     current = summary(args.audit)
     previous = summary(args.before) if args.before else None
-    uz = args.lang == "uz"
-    title = "Audit natijalari" if uz else "Audit overview"
-    metrics = (["Fayllar", "Topilmalar", "Maxfiy bo‘lishi mumkin bo‘lgan fayl nomlari",
-                "Hamma yoza oladigan fayllar"] if uz else
-               ["Files inspected", "Findings", "Sensitive filenames", "World-writable files"])
-    labels = (["Ko‘rsatkich", "Avval", "Hozir", "Farq"] if uz else
-              ["Metric", "Before", "Current", "Change"])
-    if previous is None:
-        labels = [labels[0], labels[2]]
-    headings = "".join(f'<th scope="col">{label}</th>' for label in labels)
+    total = current["findings"]
+    sensitive = current["sensitive_names"]
+    writable = current["world_writable"]
+    gradient = "#e8ecf4"
+    if total:
+        gradient = f"conic-gradient(var(--red) {100*sensitive/total:.6f}%, var(--blue) 0)"
+    headings = ["Metric", "Previous", "Current", "Change"] if previous else ["Metric", "Current"]
+    labels = dict(files="Files inspected", findings="Total findings",
+                  sensitive_names="Sensitive filenames", world_writable="World-writable files")
     rows = []
-    for key, name in zip(COUNTERS, metrics):
-        cells = f"<td>{current[key]}</td>"
-        if previous is not None:
-            change = current[key] - previous[key]
-            cells = f"<td>{previous[key]}</td>{cells}<td>{change:+d}</td>"
-        rows.append(f'<tr><th scope="row">{name}</th>{cells}</tr>')
+    for key in ("files", "sensitive_names", "world_writable", "findings"):
+        cells = f"<td>{current[key]:,}</td>"
+        if previous:
+            delta = current[key] - previous[key]
+            cells = f"<td>{previous[key]:,}</td>{cells}<td>{delta:+,}</td>"
+        rows.append(f'<tr><th scope="row">{labels[key]}</th>{cells}</tr>')
+
+    def icon(color, path):
+        return (f'<span class="icon {color}"><svg width="22" height="22" viewBox="0 0 24 24" '
+                'aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" '
+                f'stroke-linejoin="round" stroke-linecap="round"><path d="{path}"/></svg></span>')
+
+    folder = icon("", "M2 6V4h7l3 3h10v13H2V6Z M2 10h20")
+    alert = icon("hot", "M12 3 2 21h20Z M12 10v4m0 3v.2")
+    lock = icon("green", "M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3M12 14v3")
+    cards = []
+    for key, symbol, detail in (("files", folder, "Regular files in scope"),
+                                ("findings", alert, "Across two checks"),
+                                ("world_writable", lock, "Writable by any user")):
+        if previous:
+            diff = current[key] - previous[key]
+            color = "" if key == "files" or not diff else ("up" if diff > 0 else "down")
+            detail = f'<span class="delta {color}">{diff:+,}</span> vs. previous audit'
+        cards.append(f'<article><div class="row">{labels[key]}{symbol}</div>'
+                     f'<strong>{current[key]:,}</strong><p>{detail}</p></article>')
     actions = []
+    if writable:
+        actions.append((lock, "Review write permissions",
+                        "Confirm who needs to edit these files. Remove unnecessary write access."))
+    if sensitive:
+        actions.append((folder, "Check access to sensitive files",
+                        "Verify ownership and read permissions for the flagged filenames."))
     if not current["files"]:
-        actions.append("Papkani va kirish huquqlarini tekshiring." if uz else
-                       "No files inspected. Check the directory and access permissions.")
-    if current["world_writable"]:
-        actions.append("Fayllarga kim yozishi kerakligini tekshiring." if uz else
-                       "Review who needs write access to the affected files.")
-    if current["sensitive_names"]:
-        actions.append("Maxfiy fayllarga kirish huquqlarini tekshiring." if uz else
-                       "Check access controls for potentially sensitive files.")
-    if not actions:
-        actions.append("Tekshirilgan ikki toifada topilma yo‘q." if uz else
-                       "No findings in the two categories checked.")
-    note = ("Bir fayl ikkala toifaga ham kirishi mumkin." if uz else
-            "One file can appear in both categories.")
-    caption = "Fayllar va topilmalar" if uz else "File and finding counts"
-    next_steps = "Tavsiyalar" if uz else "Next steps"
-    # Only validated integers and fixed translations enter this offline template.
-    page = f"""<!doctype html>
-<html lang="{args.lang}"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} · RedSentinel</title>
-<style>
-*{{box-sizing:border-box}}body{{margin:0;background:#f1f4f8;color:#16283e;font:1rem/1.55 system-ui,sans-serif}}
-main{{max-width:52rem;margin:5vh auto;background:white;padding:clamp(1rem,5vw,3rem);border-top:6px solid #ac203a}}
-strong{{letter-spacing:.1em;color:#971a36}}h1{{font-size:clamp(1.6rem,5vw,2.6rem);margin:.3em 0}}
-section{{overflow:auto}}table{{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}}
-caption{{text-align:left;padding:1rem 0}}td,th{{text-align:right;padding:.8rem .5rem;border-bottom:1px solid #cbd4df}}
-th:first-child{{text-align:left}}thead{{background:#e8eff6}}p{{color:#42516a}}h2{{font-size:1.2rem}}
-@media print{{body{{background:white}}main{{margin:0;padding:0}}}}
-</style></head><body><main>
-<strong>REDSENTINEL</strong><h1>{title}</h1>
-<section tabindex="0" aria-label="{caption}"><table><caption>{caption}</caption>
-<thead><tr>{headings}</tr></thead><tbody>{''.join(rows)}</tbody></table></section>
-<p>{note}</p><h2>{next_steps}</h2><ul>{''.join('<li>'+a+'</li>' for a in actions)}</ul>
-</main></body></html>
-"""
+        message = "No files were inspected."
+        actions.append((alert, "Check the audit scope", "Verify the directory and its permissions, then run the audit again."))
+    elif not total:
+        message = "No findings in the two categories checked."
+        actions.append((folder, "Keep a baseline", "Save the audit summary for comparison with future reviews."))
+    else:
+        message = "Review the flagged files before sharing or deploying them."
+    template = Template(Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8"))
+    page = template.substitute(
+        gradient=gradient, size=f"{min(32, 150//len(f'{total:,}'))}px",
+        total=f"{total:,}", sensitive=f"{sensitive:,}", writable=f"{writable:,}",
+        waves="".join(f'<path d="M0 {260+i*2} C240 {300-i*6} 310 {20+i*10} 650 {20+i*4}"/>'
+                      for i in range(42)),
+        message=message, heading="Audit comparison" if previous else "Audit summary",
+        cards="".join(cards), rows="".join(rows),
+        head="".join(f'<th scope="col">{label}</th>' for label in headings),
+        actions="".join(f'<section>{symbol}<div><h3>{title}</h3><p>{text}</p></div></section>'
+                        for symbol, title, text in actions))
     create(args.output, page.encode("utf-8"))
     return 0
 
@@ -155,7 +163,6 @@ def main():
     view.add_argument("audit")
     view.add_argument("--output", required=True)
     view.add_argument("--before")
-    view.add_argument("--lang", choices=("en", "uz"), default="en")
     diff = commands.add_parser("compare", allow_abbrev=False)
     diff.add_argument("before")
     diff.add_argument("after")

@@ -36,7 +36,7 @@ python3 - "$out/local-audit.json" <<'PY'
 import json, sys
 with open(sys.argv[1]) as stream:
     result = json.load(stream)
-assert result == dict(version="1.3.0", files=1, findings=2,
+assert result == dict(version="1.4.0", files=1, findings=2,
                       sensitive_names=1, world_writable=1, redacted=True)
 PY
 run report --input "$out"

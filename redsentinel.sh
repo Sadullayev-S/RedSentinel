@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 IFS=$'\n\t'
 umask 077
-VERSION=1.3.0
+VERSION=1.4.0
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source "$ROOT/lib/common.sh"
 usage() {
@@ -16,7 +16,7 @@ Usage:
   ./redsentinel.sh report --input DIR [--output FILE]
   ./redsentinel.sh integrity DIRECTORY MANIFEST
   ./redsentinel.sh verify DIRECTORY MANIFEST
-  ./redsentinel.sh dashboard AUDIT.json --output FILE.html [--before BEFORE.json] [--lang en|uz]
+  ./redsentinel.sh dashboard AUDIT.json --output FILE.html [--before BEFORE.json]
   ./redsentinel.sh compare BEFORE.json AFTER.json [--json] [--fail-on-increase]
   ./redsentinel.sh keygen KEY
   ./redsentinel.sh seal FILE KEY TAG

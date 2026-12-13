@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File security audit · RedSentinel</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162039;--muted:#58677e;--line:#dfe5ee;--red:#df3653;--blue:#5364da}
+body{margin:0;color:var(--ink);background:#f3f5fa;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav,.hero,footer{width:min(1100px,92%);margin:auto}
+header{position:relative;background:linear-gradient(110deg,#10192d 30%,#202949 80%,#38233f);color:white;overflow:hidden}
+.art{position:absolute;right:0;bottom:0;width:54%;height:100%;opacity:.65}
+nav,.hero,footer,.row,.status,article,section{display:flex;align-items:center}
+nav,footer,.row{justify-content:space-between}
+nav,.hero{position:relative}
+nav{height:74px;border-bottom:1px solid #ffffff24}
+.brand{display:flex;align-items:center;gap:10px;font-weight:730;font-size:21px;letter-spacing:-.7px}
+small,.label{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:1.5px;text-transform:uppercase}
+nav small{color:#cdd6ea}
+.hero{padding:36px 0 82px;display:block}
+h1,h2,p,h3{margin:0}
+h1{font-size:clamp(32px,4.5vw,50px);letter-spacing:-.045em;line-height:1.17;margin:10px 0}
+.hero p{color:#cdd6ea}
+.hero small{color:#ff8298}
+main{position:relative;margin-top:-44px}
+.grid{display:grid;grid-template-columns:1.85fr 1fr;gap:20px}
+.panel,article{background:white;box-shadow:0 4px 14px #18294806;border:1px solid var(--line);border-radius:18px;min-width:0}
+article{display:block;padding:24px}
+.stats{grid-template-columns:repeat(3,1fr);margin-bottom:20px}
+.row{color:var(--muted);font-weight:600;font-size:14px}
+.icon{display:grid;place-items:center;border-radius:12px;background:#edf0ff;color:var(--blue);width:40px;height:40px;flex:none}
+.icon.hot{background:#fff0f2;color:#cc2648}
+.icon.green{background:#def7ef;color:#00795f}
+strong{display:block;font-size:36px;line-height:1.2;letter-spacing:-1.3px;margin:4px 0 10px;overflow-wrap:anywhere}
+article p,section p,aside p,footer{font-size:13px;color:var(--muted)}
+.delta{border-radius:6px;background:#eef1f7;padding:3px 7px;margin-right:5px;font-weight:650}
+.up{background:#ffedf1;color:#b2183c}.down{background:#e0f7ee;color:#046649}
+.panel{padding:25px}
+h2{font-size:19px;letter-spacing:-.5px}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:14px}
+th,td{padding:14px 6px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left;padding-left:0}
+thead{color:var(--muted);font-size:12px}
+tbody th{font-weight:550}
+tbody tr:last-child>*{border:0;font-weight:700}
+.scroll{overflow:auto;margin-top:12px}
+.chart{position:relative;display:grid;place-items:center;margin:20px auto;width:146px;aspect-ratio:1;border-radius:50%;background:$gradient}
+.chart div{display:grid;place-content:center;text-align:center;background:white;border-radius:50%;width:76%;height:76%;color:var(--muted);font-size:12px}
+.chart b{font-size:$size;color:var(--ink);line-height:1.25;overflow-wrap:anywhere}
+.legend{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:9px}
+.legend b{margin-left:auto}
+i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--red)}
+.legend:last-child i{background:var(--blue)}
+.actions{margin-top:20px}
+section{gap:14px;padding-top:18px;align-items:flex-start}
+h3{font-size:15px;margin-bottom:3px}
+footer{padding:22px 0 32px;gap:14px;flex-wrap:wrap}
+@media(max-width:840px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}article,.panel{padding:18px}.row{flex-wrap:wrap-reverse;gap:6px}.stats strong{font-size:26px}}
+@media(max-width:640px){.stats{grid-template-columns:1fr}.grid{gap:12px}article{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px}article p{grid-column:1/-1}.row{justify-content:flex-end;flex-direction:row-reverse;gap:10px}strong{margin:0;max-width:38vw}nav small{font-size:9px}.art{opacity:.25}.hero{padding-top:26px}table{font-size:12px}th,td{padding:12px 3px}.brand{font-size:18px}}
+@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}header{background:#111b32}.hero{padding:12px 0 22px}main{margin-top:12px}.panel,article{break-inside:avoid;padding:13px}.chart{width:110px}.grid{gap:10px}.scroll{overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+<svg aria-hidden="true" class="art" viewBox="0 0 650 320" preserveAspectRatio="xMaxYMid slice" fill="none" stroke="url(#fade)">
+<defs><linearGradient id="fade"><stop stop-color="#8496ff" stop-opacity="0"/><stop offset=".55" stop-color="#8995fd"/><stop offset="1" stop-color="#ff4867"/></linearGradient></defs>
+$waves
+</svg>
+<nav><div class="brand"><svg aria-hidden="true" width="32" height="36" viewBox="0 0 32 36"><path fill="#ff4967" d="M16 0 31 6v10q0 12-15 20Q1 28 1 16V6Z"/><path fill="#fff" d="M7 10l9-4 9 4v5l-9-4-9 4zm0 7 9-4 9 4-9 5v7q-8-5-9-12"/></svg>RedSentinel</div><small>Offline report</small></nav>
+<div class="hero"><small>Local security review</small><h1>File security audit</h1><p>$message</p></div>
+</header>
+<main>
+<div class="grid stats">$cards</div>
+<div class="grid">
+<div class="panel"><h2>$heading</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Audit counts">
+<table aria-label="File and finding counts"><thead><tr>$head</tr></thead><tbody>$rows</tbody></table></div>
+</div>
+<aside class="panel"><h2>Finding breakdown</h2>
+<div class="chart" aria-hidden="true"><div><b>$total</b>Findings</div></div>
+<div class="legend"><i></i>Sensitive filenames <b>$sensitive</b></div>
+<div class="legend"><i></i>World-writable files <b>$writable</b></div>
+</aside></div>
+<div class="panel actions"><h2>Recommended actions</h2>$actions</div>
+</main>
+<footer><span>RedSentinel · Aggregate counts only</span><span>A file can appear in both categories.</span></footer>
+</body></html>
