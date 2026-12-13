@@ -5,7 +5,13 @@ warn() { printf '[!] %s\n' "$*" >&2; }
 die() { printf '[x] %s\n' "$*" >&2; exit 2; }
 require_cmd() { command -v "$1" >/dev/null 2>&1 || die "missing dependency: $1"; }
 ensure_dir() { mkdir -p -- "$1" || die "cannot create directory: $1"; }
-stamp() { date -u +'%Y-%m-%dT%H:%M:%SZ'; }
+stamp() {
+  if [[ -v SOURCE_DATE_EPOCH ]]; then
+    date -u -d "@$SOURCE_DATE_EPOCH" +'%Y-%m-%dT%H:%M:%SZ'
+  else
+    date -u +'%Y-%m-%dT%H:%M:%SZ'
+  fi
+}
 md_escape() {
   local s="$1"
   s=${s//[[:cntrl:]]/ }

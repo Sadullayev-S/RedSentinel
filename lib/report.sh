@@ -10,6 +10,9 @@ report_main() {
   [[ -n "$input" && -d "$input" ]] || die 'use --input with existing directory'
   [[ -n "$output" ]] || output="${input%/}/summary.md"
   [[ ! -L "$output" ]] || die "output cannot be a symlink"
+  for file in local-audit.json scope-validated.txt; do
+    [[ ! "$input/$file" -ef "$output" ]] || die 'output overlaps evidence'
+  done
   local count=0
   start_work "$(dirname -- "$output")"
   { printf '# RedSentinel engagement report\n\nGenerated: %s\n\n' "$(stamp)"; printf 'Authorization, dates and rules of engagement must be documented separately.\n\n';

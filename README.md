@@ -92,3 +92,33 @@ mkdir -p results
 Keep the unsigned baseline outside the inspected tree in a trusted writable directory. Existing baselines are never overwritten. Verification recomputes the sorted manifest and compares bytes without opening paths supplied by the manifest. Exit 0 indicates a match, 1 a difference (including added, removed or renamed files), and 2 a validation or comparison error. A difference can also mean the baseline changed.
 
 Only regular files on the same filesystem are included. Permissions, symlinks and empty directories are excluded. Avoid concurrent changes. Run as an unprivileged user.
+
+## 1.3 · Compare audits and share an offline dashboard
+
+The following commands use Python 3.9+ with no third-party packages. Use summaries from the same directory and comparable conditions.
+
+```bash
+./redsentinel.sh audit --path examples --redact --output results/before
+# Repeat after changes
+./redsentinel.sh audit --path examples --redact --output results/after
+old=results/before/local-audit.json
+new=results/after/local-audit.json
+./redsentinel.sh compare "$old" "$new" --json --fail-on-increase
+./redsentinel.sh dashboard "$new" --before "$old" --lang en --output results/review.html
+```
+
+Omit --before for a single summary. Use --lang uz for Uzbek. HTML contains counts and advice only. New HTML, key and tag files must have unused names. The comparison returns 1 with --fail-on-increase if either finding category grows, even when totals are unchanged. Counts cannot identify substitutions within a category. Malformed summaries or inputs over 16 KiB return 2.
+
+## Authenticate a report or baseline
+
+```bash
+mkdir -p -m 700 "$HOME/.redsentinel"
+key="$HOME/.redsentinel/review.key"
+./redsentinel.sh keygen "$key"  # once
+./redsentinel.sh seal results/review.html "$key" results/review.hmac
+./redsentinel.sh verify-seal results/review.html "$key" results/review.hmac
+```
+
+HMAC-SHA256 covers the exact file bytes. Verification returns 0 for a match, 1 for a mismatch and 2 for input errors. Protect the 32-byte key separately, with owner-only permissions, outside the project and audit tree. Anyone with the key can authenticate new files. HMAC provides neither encryption nor public signatures. Check freshness separately to prevent replay of older valid pairs.
+
+For reproducible fixtures set SOURCE_DATE_EPOCH to a Unix timestamp in seconds. Leave it unset for live evidence. Run the additional CLI tests with `python3 tests/evidence.py`. See [design references](docs/research.md).

@@ -5,3 +5,7 @@ redsentinel-output/
 .env
 .env.*
 !examples/.env.sample
+
+*.key
+*.hmac
+__pycache__/
