@@ -1,0 +1,22 @@
+name: Bash CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ShellCheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Syntax validation
+        run: find . -name '*.sh' -print0 | xargs -0 -n1 bash -n
+      - name: ShellCheck
+        run: shellcheck -S warning redsentinel.sh lib/*.sh tests/*.sh
+      - name: Smoke tests
+        run: |
+          bash tests/smoke.sh
+          bash tests/regression.sh
+          python3 tests/headers.py

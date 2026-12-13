@@ -1,1 +1,94 @@
-# RedSentinel
+# RedSentinel 🛡️
+
+**Kali Linux Bash toolkit for authorized red-team engagement readiness and security evidence.**
+
+[![CI](https://img.shields.io/badge/CI-GitHub_Actions-blue)](#continuous-integration) ![Shell](https://img.shields.io/badge/shell-Bash-green) ![License](https://img.shields.io/badge/license-MIT-green)
+
+RedSentinel focuses on the often-neglected parts of professional pentests: agreed scope, environment readiness, read-only configuration auditing, low-impact header review of test apps, and reproducible reports. It deliberately **does not** exploit systems, evade defenses, scan arbitrary hosts, or perform credential attacks.
+
+[O‘zbekcha qo‘llanma](docs/uz.md)
+
+## Installation
+
+Requirements: Linux/Kali, Bash 4+, GNU coreutils, findutils, diffutils, grep and curl for HTTP inspection. Tests also use Python 3 and ShellCheck.
+
+```bash
+git clone https://github.com/Sadullayev-S/RedSentinel.git
+cd RedSentinel
+chmod +x redsentinel.sh
+./redsentinel.sh doctor
+```
+
+## Examples
+
+```bash
+./redsentinel.sh --help
+./redsentinel.sh doctor --json
+./redsentinel.sh scope --file examples/scope.txt --output ./results
+./redsentinel.sh audit --path ./examples --output ./results
+./redsentinel.sh headers --url http://localhost:8080 --output ./results
+./redsentinel.sh report --input ./results --output ./results/engagement.md
+bash tests/smoke.sh
+bash tests/regression.sh
+python3 tests/headers.py
+```
+
+`headers` accepts only localhost and 127.0.0.1. It does not follow redirects. Tests should be run on controlled labs only.
+
+## Modules
+
+| Module | Purpose | Output |
+|---|---|---|
+| `doctor` | Tool prerequisites | CLI / JSON |
+| `scope` | Validate permitted scope format | TXT + Markdown |
+| `audit` | Read-only local filename and permission hygiene | Markdown + [JSON](docs/audit.schema.json) |
+| `headers` | Read-only HTTP HEAD request on lab host | Markdown |
+| `report` | Compose evidence into engagement report | Markdown |
+| `integrity` | Snapshot regular files | SHA-256 manifest |
+| `verify` | Compare the complete snapshot | Exit status |
+
+## Private audits and CI
+
+```bash
+./redsentinel.sh audit --path ./examples --output ./results --redact --fail-on-findings
+```
+
+The audit skips the output directory. Choose a separate private output directory per engagement. The JSON summary contains counts only. A file can count in both categories. Redaction replaces paths in the Markdown audit with sequential IDs. Scope lists still contain names and addresses. HTTP reports retain the origin and omit URL paths, query strings and header values. Review all evidence before sharing.
+
+With `--fail-on-findings` the audit returns 1 after writing findings. Otherwise a complete audit returns 0. An incomplete traversal fails before publishing results. Always check exit status before using existing reports.
+
+Scope accepts one ASCII hostname, IPv4 address or IPv4/prefix per line. Use # for comments. Hostnames are lowercased and duplicates removed. Invalid entries or an empty list produce status 1. Valid entries are still written. Reports combine trusted local Markdown files and reject symlink inputs.
+
+## Ethical use
+
+Only use on systems you own or are explicitly authorized to assess. Scope files do **not** establish permission. Do not publish secrets or client-identifying details in generated reports. Treat findings as prompts for manual verification, not automatic vulnerability verdicts.
+
+## Continuous integration
+
+GitHub Actions runs `bash -n`, ShellCheck, and smoke tests on each pull request and push.
+
+## Roadmap
+
+- [x] JSON audit summary and schema
+- [ ] Signed engagement manifest
+- [ ] OWASP-aligned reporting templates
+- [ ] Privacy-safe sanitization of artifacts
+- [x] Expanded regression test suite
+
+## Contributing
+
+Please include a reproducible offline test. No exploit modules, credential theft, stealth or attack automation. See [SECURITY.md](SECURITY.md).
+
+MIT licensed; see [LICENSE](LICENSE).
+
+## Integrity snapshots
+
+```bash
+mkdir -p results
+./redsentinel.sh integrity ./examples results/baseline.sha256
+./redsentinel.sh verify ./examples results/baseline.sha256
+```
+
+Keep the unsigned baseline outside the inspected tree in a trusted writable directory. Existing baselines are never overwritten. Verification recomputes the sorted manifest and compares bytes without opening paths supplied by the manifest. Exit 0 indicates a match, 1 a difference (including added, removed or renamed files), and 2 a validation or comparison error. A difference can also mean the baseline changed.
+
+Only regular files on the same filesystem are included. Permissions, symlinks and empty directories are excluded. Avoid concurrent changes. Run as an unprivileged user.

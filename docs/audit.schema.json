@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RedSentinel audit summary",
+  "type": "object",
+  "required": ["version", "files", "findings", "sensitive_names", "world_writable", "redacted"],
+  "properties": {
+    "version": {"type": "string"},
+    "files": {"type": "integer", "minimum": 0},
+    "findings": {"type": "integer", "minimum": 0},
+    "sensitive_names": {"type": "integer", "minimum": 0},
+    "world_writable": {"type": "integer", "minimum": 0},
+    "redacted": {"type": "boolean"}
+  },
+  "additionalProperties": false
+}

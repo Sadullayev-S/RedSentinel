@@ -1,0 +1,7 @@
+results/
+redsentinel-output/
+*.log
+.DS_Store
+.env
+.env.*
+!examples/.env.sample

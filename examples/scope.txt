@@ -1,0 +1,4 @@
+# Sample only: records do not grant authorization
+localhost
+app.test
+10.0.0.0/24
