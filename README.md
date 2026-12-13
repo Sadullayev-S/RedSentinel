@@ -121,3 +121,11 @@ key="$HOME/.redsentinel/review.key"
 HMAC-SHA256 covers the exact file bytes. Verification returns 0 for a match, 1 for a mismatch and 2 for input errors. Protect the 32-byte key separately, with owner-only permissions, outside the project and audit tree. Anyone with the key can authenticate new files. HMAC provides neither encryption nor public signatures. Check freshness separately to prevent replay of older valid pairs.
 
 For reproducible fixtures set SOURCE_DATE_EPOCH to a Unix timestamp in seconds. Leave it unset for live evidence. Run the additional CLI tests with `python3 tests/evidence.py`. See [design references](docs/research.md).
+
+### Literal directory names
+
+Audit, report staging and integrity checks use NUL-terminated paths to preserve
+tabs, glob characters and trailing newlines. Quote paths when invoking the CLI.
+A failed traversal or rejected evidence input leaves the previous report in
+place. Check the exit status before treating an existing report as current.
+Each output is replaced individually, so a group of files is not transactional.

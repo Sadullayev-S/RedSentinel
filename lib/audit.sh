@@ -12,8 +12,8 @@ audit_main() {
     esac
   done
   [[ -d "$path" ]] || die 'use --path with existing directory'
-  path=$(realpath -e -- "$path")
-  output=$(realpath -m -- "$output")
+  IFS= read -r -d '' path < <(realpath -ez -- "$path") || die 'invalid audit directory'
+  IFS= read -r -d '' output < <(realpath -mz -- "$output") || die 'invalid output directory'
   [[ "$path" != "$output" ]] || die 'choose a separate output directory'
   check_output "$output/local-audit.md"
   check_output "$output/local-audit.json"

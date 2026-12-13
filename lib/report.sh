@@ -13,8 +13,9 @@ report_main() {
   for file in local-audit.json scope-validated.txt; do
     [[ ! "$input/$file" -ef "$output" ]] || die 'output overlaps evidence'
   done
-  local count=0
-  start_work "$(dirname -- "$output")"
+  local count=0 parent
+  IFS= read -r -d '' parent < <(dirname -z -- "$output") || die 'invalid output path'
+  start_work "$parent"
   { printf '# RedSentinel engagement report\n\nGenerated: %s\n\n' "$(stamp)"; printf 'Authorization, dates and rules of engagement must be documented separately.\n\n';
     for file in scope-report.md local-audit.md http-headers.md; do
       [[ ! -L "$input/$file" ]] || die 'symlink evidence rejected'

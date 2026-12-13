@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 snapshot() {
   local root manifest parent
-  root=$(realpath -e -- "$1") || die 'invalid directory'
+  IFS= read -r -d '' root < <(realpath -ez -- "$1") || die 'invalid directory'
   [[ -d "$root" && "$root" != / ]] || die 'select a directory below /'
   [[ ! -L "$2" ]] || die 'manifest cannot be a symlink'
-  parent=$(realpath -e -- "$(dirname -- "$2")") || die 'invalid manifest directory'
-  manifest=$(realpath -m -- "$2") || die 'invalid manifest'
+  IFS= read -r -d '' parent < <(dirname -z -- "$2") || die 'invalid manifest path'
+  IFS= read -r -d '' parent < <(realpath -ez -- "$parent") || die 'invalid manifest directory'
+  IFS= read -r -d '' manifest < <(realpath -mz -- "$2") || die 'invalid manifest'
   [[ "$manifest" != "$root" && "$manifest" != "$root/"* ]] || die 'manifest must be outside inspected directory'
   start_work "$parent"
   # NUL-separated names support whitespace, backslashes and embedded newlines.

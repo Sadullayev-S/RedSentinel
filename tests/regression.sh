@@ -69,3 +69,23 @@ run integrity "$tmp/empty" "$tmp/empty.sha256"
 run verify "$tmp/empty" "$tmp/empty.sha256"
 [[ -z $(find "$tmp" -name '.redsentinel.*' -print -quit) ]]
 printf 'Regression tests passed\n'
+
+base="$tmp/"$'-[a]*?\\path\t'
+odd="$base"$'\n\n'
+dest="$odd/"$'out[*]\n'
+mkdir -p "$base" "$odd" "$dest"
+touch "$odd/.env"
+run audit --path "$odd" --output "$dest"
+grep -q 'Sensitive filename' "$dest/local-audit.md"
+[[ ! -e "$odd/out[*]" ]]
+run report --input "$dest"
+cp "$dest/summary.md" "$tmp/saved"
+ln -s "$tmp/input" "$dest/http-headers.md"
+expect 2 report --input "$dest"
+cmp "$tmp/saved" "$dest/summary.md"
+[[ ! -e "$odd/out[*]" ]]
+run integrity "$odd" "$base/reference"
+grep -Fq './.env' "$base/reference"
+run verify "$odd" "$base/reference"
+expect 2 integrity "$odd" "$odd/inside"
+printf 'Literal path tests passed\n'
